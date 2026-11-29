@@ -20,3 +20,6 @@ workflow refuses a tag without one.
   option), Easter, working days, the n-th working day after a date.
 - `Calendar` (internal): the dates the DGFiP published for 2025, 2026 and 2027.
 - `policy.json`: no service called, nothing limited.
+- English and French: every obligation's title, office, legal basis, condition and note in the
+  query's `locale` (`fr`, `fr-FR`), in the administration's own terms, English for any other
+  language; codes, forms, URLs and dates unchanged. `Texts` (internal) holds both.

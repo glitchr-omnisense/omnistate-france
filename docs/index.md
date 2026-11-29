@@ -28,6 +28,18 @@ Any other profile: `supports()` is false and `obligations()` throws `NotSupporte
 `France::legalForm($code)` gives the `LegalForm` with its name and short name;
 `France::taxRegime($query)` the regime the rules apply (the query's, else the form's default).
 
+## Languages
+
+It writes in English and in French: `ObligationQuery`'s `locale` (`fr`, `fr-FR`, `fr_FR`), English
+for any other language, each obligation's `locale` saying which. In French, every text field -
+`title`, `office`, `legalBasis`, `condition`, `note` - is in the administration's own terms, as the
+DGFiP's calendar, the forms and the codes write them: « Déclaration de résultats n° 2072 »,
+« Service des impôts des entreprises (SIE) », « Greffe du tribunal de commerce », « Cotisation
+foncière des entreprises (CFE) », « relevé de solde n° 2572 ». `code`, `form`, `url`, the dates and
+the period are the same in both. Every text is in `Texts` (internal), English and French side by
+side; a month in a French title is written out (« avril 2027 »), a quarter « 1er trimestre 2027 », a
+day in a note 15/03/2027.
+
 ## Options
 
 `ObligationQuery::$options`, all optional. An obligation that depends on one it was not given is

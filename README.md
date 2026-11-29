@@ -27,7 +27,11 @@ foreach ($obligations as $o) {
 // 2026-10-15  Property tax 2026 (taxes foncières): payment
 ```
 
-(the 2072's `onlineDueOn` is 2026-05-20: the 15 days granted online.) Through the family's facade,
+(the 2072's `onlineDueOn` is 2026-05-20: the 15 days granted online.) With `locale: 'fr'`, the same
+obligations in the administration's French: « Déclaration de résultats n° 2072 des sociétés civiles
+immobilières non soumises à l'impôt sur les sociétés (2072-S ou 2072-C) », « Approbation des comptes
+annuels », « Déclaration d'occupation des biens immobiliers au 1er janvier 2026 », « Taxes foncières
+2026 : paiement ». Through the family's facade,
 beside the other registers:
 
 ```php

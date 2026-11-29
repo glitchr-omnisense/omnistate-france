@@ -37,6 +37,11 @@ use Omnistate\Registry\ObligationRegistryInterface;
  * results go on a return of the partner's own trade, which this package
  * does not know: supports() is false then).
  *
+ * It writes in English and in French (ObligationQuery::$locale "fr", "fr-FR"...:
+ * the administration's own terms - « Déclaration de résultats n° 2072 »,
+ * « Service des impôts des entreprises »), English for any other language;
+ * codes, forms and URLs are the same in both (Texts holds every text).
+ *
  * The options it reads (ObligationQuery::$options), each optional - an
  * obligation that depends on one it is not given carries a $condition:
  *
@@ -75,8 +80,6 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
     /** The last tax year of the CVAE: abolished from 2030 (the finance law for 2025, kept so by the one for 2026). */
     private const CVAE_LAST_YEAR = 2029;
 
-    private const SIE = 'Service des impôts des entreprises (DGFiP)';
-    private const PAYMENT_SHIFT = 'CGI, ann. IV, art. 199-0 (a payment due on a Saturday, a Sunday or a bank holiday is due on the next working day)';
     private const BOFIP_INSTALMENTS = 'https://bofip.impots.gouv.fr/bofip/3558-PGP.html';
     private const BOFIP_NEW_COMPANIES = 'https://bofip.impots.gouv.fr/bofip/3564-PGP.html/identifiant=BOI-IS-DECLA-20-30-20260121';
     private const RSI_ABOLISHED = 'https://www.impots.gouv.fr/actualite/le-regime-simplifie-dimposition-la-tva-est-supprime-compter-du-1er-janvier-2027';
@@ -87,6 +90,9 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
     private const DSN_PAGE = 'https://entreprendre.service-public.gouv.fr/vosdroits/F34059';
     private const OCCUPATION_PAGE = 'https://www.service-public.gouv.fr/particuliers/actualites/A16511';
     private const SCI_ACCOUNTS = 'https://bofip.impots.gouv.fr/bofip/1237-PGP.html';
+
+    /** The language the current call writes its texts in: "en" or "fr" (Texts::LANGUAGES). */
+    private string $language = 'en';
 
     /** Its usage policy, as its package declares it: policy.json beside this class. */
     public function usagePolicy(): UsagePolicy
@@ -133,6 +139,7 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
         if (!$this->supports($query)) {
             throw new NotSupportedException(\sprintf('omnistate/france does not support that profile (%s, legal form %s, %s): its legal forms are %s, at corporate tax but for an SCI.', $query->country, $query->legalForm->code, $this->taxRegime($query)->value, implode(', ', array_keys(self::LEGAL_FORMS))));
         }
+        $this->language = $query->languageAmong(Texts::LANGUAGES);
         $years = $this->financialYears($query);
         $all = [
             ...$this->resultsReturns($query, $years),
@@ -189,19 +196,19 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
                 $year = (int) $end->format('Y') + 1;
                 [$due, $online, $confirmed] = $this->annualReturn($year, '2072');
                 $obligations[] = $this->make(
-                    'fr.2072', 'Return of the results of a property company not liable to corporate tax (2072-S, or 2072-C)', self::SIE, $due,
-                    'CGI, ann. III, art. 46 B to 46 D; filed online (CGI, art. 1649 quater B quater, VI)', $period, ObligationKind::DECLARATION,
+                    'fr.2072', $this->t('2072.title'), $this->t('office.sie'), $due,
+                    $this->t('2072.basis'), $period, ObligationKind::DECLARATION,
                     Calendar::url($year, 5), $confirmed, $online, '2072-S-SD',
-                    note: 'Due on the second working day after 1 May of the year after the one it covers; online filing is compulsory and the DGFiP grants online filers 15 calendar days more. The 2072-C instead of the 2072-S when a partner is a company or taxed on real trading or farming profits, or for the properties the form\'s notice lists.',
+                    note: $this->t('2072.note'),
                 );
                 continue;
             }
             [$due, $online, $confirmed] = $this->closingReturn($end, '2065');
             $obligations[] = $this->make(
-                'fr.2065', 'Corporate tax return and its annexes (2065 and the liasse fiscale)', self::SIE, $due,
+                'fr.2065', $this->t('2065.title'), $this->t('office.sie'), $due,
                 'CGI, art. 223, 1', $period, ObligationKind::DECLARATION,
                 Calendar::url((int) $due->format('Y'), (int) $due->format('n')), $confirmed, $online, '2065-SD',
-                note: 'A 31 December closing: the second working day after 1 May at the latest (the date fixed by decree); another closing: within three months. Online filers are granted 15 calendar days more.',
+                note: $this->t('2065.note'),
             );
         }
 
@@ -228,10 +235,10 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
             $nominal = '12-31' === $end->format('m-d') ? self::date((int) $end->format('Y') + 1, 5, 15) : self::date((int) $end->format('Y'), (int) $end->format('n'), 15)->modify('+4 months');
             $balance = Holidays::nextWorkingDay($nominal);
             $obligations[] = $this->make(
-                'fr.is.balance', 'Corporate tax balance and its social contribution (relevé de solde 2572)', self::SIE, $balance,
-                'CGI, art. 1668, 2; '.self::PAYMENT_SHIFT, $period, ObligationKind::PAYMENT,
+                'fr.is.balance', $this->t('is.balance.title'), $this->t('office.sie'), $balance,
+                $this->t('is.balance.basis'), $period, ObligationKind::PAYMENT,
                 Calendar::url((int) $balance->format('Y'), (int) $balance->format('n')), true, null, '2572-SD',
-                note: 'On the 15th of the fourth month after the closing; 15 May for a 31 December closing. Paid online.',
+                note: $this->t('is.balance.note'),
             );
             if (0 === $index || (null !== $tax && $tax <= 3000)) {
                 continue; // A new company pays no instalment during its first financial year (CGI, art. 1668, 1).
@@ -242,15 +249,15 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
             foreach ($dates as $number => $date) {
                 $dueOn = Holidays::nextWorkingDay($date);
                 if (null !== $firstReturn && $dueOn < $firstReturn) {
-                    $skipped[] = $dueOn->format('Y-m-d');
+                    $skipped[] = Texts::day($dueOn, $this->language);
                     continue;
                 }
                 $obligations[] = $this->make(
-                    'fr.is.instalment', \sprintf('Corporate tax instalment %d of %d (relevé d\'acompte 2571)', $number + 1, \count($dates)), self::SIE, $dueOn,
-                    'CGI, art. 1668, 1; CGI, ann. III, art. 358 to 360 bis; '.self::PAYMENT_SHIFT, $period, ObligationKind::PAYMENT,
+                    'fr.is.instalment', $this->t('is.instalment.title', $number + 1, \count($dates)), $this->t('office.sie'), $dueOn,
+                    $this->t('is.instalment.basis'), $period, ObligationKind::PAYMENT,
                     [] === $skipped ? self::BOFIP_INSTALMENTS : self::BOFIP_NEW_COMPANIES, true, null, '2571-SD',
-                    null === $tax ? 'Due only if the corporate tax of the reference year (the last financial year closed, brought to twelve months) exceeded 3,000 € and that year made a taxable profit.' : null,
-                    [] === $skipped ? null : \sprintf('Includes the instalment of %s: after a new company\'s first financial year, the first instalment is admitted with the second while that year\'s return is not yet due (BOI-IS-DECLA-20-30).', implode(', ', $skipped)),
+                    null === $tax ? $this->t('is.instalment.condition') : null,
+                    [] === $skipped ? null : $this->t('is.instalment.note', implode(', ', $skipped)),
                 );
                 $skipped = [];
             }
@@ -329,12 +336,11 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
             $start = $month < $query->createdOn ? $query->createdOn : $month;
             $obligations[] = $this->make(
                 $monthly ? 'fr.vat.ca3.monthly' : 'fr.vat.ca3.quarterly',
-                \sprintf('VAT return and payment for %s (CA3)', $monthly ? $month->format('Y-m') : $month->format('Y').'-Q'.intdiv((int) $month->format('n') + 2, 3)),
-                self::SIE, $dueOn,
-                'CGI, art. 287, 1; CGI, ann. IV, art. 39; '.self::PAYMENT_SHIFT, Period::between($start, $periodEnd), ObligationKind::DECLARATION,
+                $this->t('ca3.title', $monthly ? Texts::month($month, $this->language) : Texts::quarter($month, $this->language)),
+                $this->t('office.sie'), $dueOn,
+                $this->t('ca3.basis'), Period::between($start, $periodEnd), ObligationKind::DECLARATION,
                 null !== $quarterlyFrom && $month < self::date(2028, 1, 1) ? self::RSI_ABOLISHED : Calendar::url((int) $dueOn->format('Y'), (int) $dueOn->format('n')), false, null, '3310-CA3-SD',
-                note: (null === $day ? 'The day is the one the company\'s online professional account gives, between the 15th and the 24th (moved past weekends and bank holidays): the 15th here, the earliest - give the option vat_due_day.' : 'On the day the company\'s professional account gives (vat_due_day), moved past weekends and bank holidays.')
-                    .(null !== $quarterlyFrom ? ' The simplified regime ends on 1 January 2027: quarterly while the turnover stays within 1,000,000 € in the previous year and 1,100,000 € in the current one, monthly beyond or on request.' : ''),
+                note: $this->t(null === $day ? 'ca3.note.day' : 'ca3.note.given').(null !== $quarterlyFrom ? $this->t('ca3.note.rsi') : ''),
             );
         }
 
@@ -370,10 +376,10 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
             }
             [$due, , $confirmed] = $this->closingReturn($end, 'ca12');
             $obligations[] = $this->make(
-                'fr.vat.ca12', 'Annual VAT return of the simplified regime (CA12)', self::SIE, $due,
-                'CGI, art. 287, 3; the regime abolished from 1 January 2027 (loi n° 2025-127 de finances pour 2025, art. 38)', Period::between($start, $end), ObligationKind::DECLARATION,
+                'fr.vat.ca12', $this->t('ca12.title'), $this->t('office.sie'), $due,
+                $this->t('ca12.basis'), Period::between($start, $end), ObligationKind::DECLARATION,
                 $end >= self::date(2026, 1, 1) ? self::RSI_ABOLISHED : Calendar::url((int) $due->format('Y'), (int) $due->format('n')), $confirmed, null, '3517-S-SD',
-                note: 'A 31 December closing: the second working day after 1 May; another closing: within three months. The last ones are those of the years closed until November 2027.',
+                note: $this->t('ca12.note'),
             );
             if (0 === $index || (null !== $vat && $vat < 1000)) {
                 continue; // The first year's instalments are not returned (docs, "Verified, and not").
@@ -387,11 +393,11 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
                     }
                     $dueOn = Holidays::nextWorkingDay($date);
                     $obligations[] = $this->make(
-                        'fr.vat.ca12.instalment', \sprintf('VAT instalment of %s %d of the simplified regime (%s of last year\'s VAT)', 7 === $month ? 'July' : 'December', $year, $share), self::SIE, $dueOn,
-                        'CGI, art. 287, 3; '.self::PAYMENT_SHIFT, Period::between($start, $end), ObligationKind::PAYMENT,
+                        'fr.vat.ca12.instalment', $this->t('ca12.instalment.title', $this->t('month.'.$month), $year, $share), $this->t('office.sie'), $dueOn,
+                        $this->t('ca12.instalment.basis'), Period::between($start, $end), ObligationKind::PAYMENT,
                         $year >= 2026 ? self::RSI_ABOLISHED : Calendar::url($year, $month), false, null, '3514-SD',
-                        null === $vat ? 'Not due when last year\'s VAT (before the deduction for fixed assets) was under 1,000 €.' : null,
-                        (null === $day ? 'The day is the one the professional account gives, between the 15th and the 24th: the 15th here, the earliest - give the option vat_due_day.' : 'On the day the professional account gives (vat_due_day).').' The last are those of July and December 2026; in 2027 only July\'s, for a year closing from July to November 2027.',
+                        null === $vat ? $this->t('ca12.instalment.condition') : null,
+                        $this->t(null === $day ? 'ca12.instalment.note.day' : 'ca12.instalment.note.given').$this->t('ca12.instalment.note.last'),
                     );
                 }
             }
@@ -418,32 +424,32 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
             if (null !== $turnover && $turnover < 100000) {
                 return [];
             }
-            $liable = null === $turnover ? 'An SCI is liable to the CFE only for letting premises other than unfurnished homes, and only once those receipts reach 100,000 € excluding VAT (CGI, art. 1447, I).' : null;
+            $liable = null === $turnover ? $this->t('cfe.sci.condition') : null;
         }
         $created = (int) $query->createdOn->format('Y');
         $obligations = [];
         $obligations[] = $this->make(
-            'fr.cfe.1447-c', 'Initial declaration of the CFE (1447-C) for the year the activity started', self::SIE, self::date($created, 12, 31),
+            'fr.cfe.1447-c', $this->t('1447c.title'), $this->t('office.sie'), self::date($created, 12, 31),
             'CGI, art. 1477, II', Period::between($query->createdOn, self::date($created, 12, 31)), ObligationKind::DECLARATION,
             self::SCI_BOOKLET, true, null, '1447-C-SD', $liable,
-            'Before 31 December of the year the activity started.',
+            $this->t('1447c.note'),
         );
         $cfe = $query->number('cfe_last_year');
         for ($year = max($created + 1, (int) $query->from()->format('Y')); $year <= (int) $query->to()->format('Y'); ++$year) {
             $dueOn = Holidays::nextWorkingDay(self::date($year, 12, 15));
             $obligations[] = $this->make(
-                'fr.cfe', \sprintf('CFE %d: payment of its balance', $year), self::SIE, $dueOn,
-                'CGI, art. 1447 and 1679 quinquies; not due for the year of creation (CGI, art. 1478, II); '.self::PAYMENT_SHIFT, Period::year($year), ObligationKind::PAYMENT,
+                'fr.cfe', $this->t('cfe.title', $year), $this->t('office.sie'), $dueOn,
+                $this->t('cfe.basis'), Period::year($year), ObligationKind::PAYMENT,
                 self::CFE_PAGE, true, null, null, $liable,
-                'The notice is in the professional account only (from early November). Paid online, by direct debit at the due date or monthly. A turnover of 5,000 € or less in the reference year exempts it from the minimum contribution (CGI, art. 1647 D).',
+                $this->t('cfe.note'),
             );
             if ($year >= $created + 2 && (null === $cfe || $cfe >= 3000)) {
                 $obligations[] = $this->make(
-                    'fr.cfe.instalment', \sprintf('CFE %d: instalment of half of last year\'s', $year), self::SIE, Holidays::nextWorkingDay(self::date($year, 6, 15)),
-                    'CGI, art. 1679 quinquies; '.self::PAYMENT_SHIFT, Period::year($year), ObligationKind::PAYMENT,
+                    'fr.cfe.instalment', $this->t('cfe.instalment.title', $year), $this->t('office.sie'), Holidays::nextWorkingDay(self::date($year, 6, 15)),
+                    $this->t('cfe.instalment.basis'), Period::year($year), ObligationKind::PAYMENT,
                     Calendar::url($year, 6), true, null, null,
-                    self::conditions($liable, null === $cfe ? 'Due only if last year\'s CFE was 3,000 € or more.' : null),
-                    'The notice is in the professional account from late May; none when paying monthly.',
+                    self::conditions($liable, null === $cfe ? $this->t('cfe.instalment.condition') : null),
+                    $this->t('cfe.instalment.note'),
                 );
             }
         }
@@ -468,22 +474,22 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
             }
             [$due, $online, $confirmed] = $this->annualReturn($year, '1330-cvae');
             $obligations[] = $this->make(
-                'fr.cvae.1330', \sprintf('Return of the value added and the employees of %d (1330-CVAE)', $taxYear), self::SIE, $due,
+                'fr.cvae.1330', $this->t('1330.title', $taxYear), $this->t('office.sie'), $due,
                 'CGI, art. 1586 octies', Period::year($taxYear), ObligationKind::DECLARATION,
                 self::CVAE_PAGE, $confirmed, $online, '1330-CVAE-SD',
-                self::conditions($liable, null === $turnover ? 'Due when the turnover exceeds 152,500 € excluding VAT.' : null),
-                'The second working day after 1 May, online; online filers are granted 15 calendar days more. The CVAE ends in 2030 (its rate unchanged for 2026 and 2027).',
+                self::conditions($liable, null === $turnover ? $this->t('1330.condition') : null),
+                $this->t('1330.note'),
             );
             if ($taxYear === $created || (null !== $turnover && $turnover <= 500000)) {
                 continue; // No CVAE for the year of creation, nor under 500,000 € of turnover.
             }
             [$due, , $confirmed] = $this->annualReturn($year, '1329-def');
             $obligations[] = $this->make(
-                'fr.cvae.balance', \sprintf('CVAE %d: liquidation and balance (1329-DEF)', $taxYear), self::SIE, $due,
+                'fr.cvae.balance', $this->t('cvae.balance.title', $taxYear), $this->t('office.sie'), $due,
                 'CGI, art. 1679 septies', Period::year($taxYear), ObligationKind::PAYMENT,
                 self::CVAE_PAGE, $confirmed, null, '1329-DEF-SD',
-                self::conditions($liable, null === $turnover ? 'Due when the turnover exceeds 500,000 € excluding VAT.' : null),
-                'The second working day after 1 May, online.',
+                self::conditions($liable, null === $turnover ? $this->t('cvae.balance.condition') : null),
+                $this->t('cvae.balance.note'),
             );
         }
         for ($year = (int) $query->from()->format('Y'); $year <= min((int) $query->to()->format('Y'), self::CVAE_LAST_YEAR); ++$year) {
@@ -492,10 +498,10 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
             }
             foreach ([6 => 'first', 9 => 'second'] as $month => $which) {
                 $obligations[] = $this->make(
-                    'fr.cvae.instalment', \sprintf('CVAE %d: %s instalment of half (1329-AC)', $year, $which), self::SIE, Holidays::nextWorkingDay(self::date($year, $month, 15)),
-                    'CGI, art. 1679 septies; '.self::PAYMENT_SHIFT, Period::year($year), ObligationKind::PAYMENT,
+                    'fr.cvae.instalment', $this->t('cvae.instalment.'.$which, $year), $this->t('office.sie'), Holidays::nextWorkingDay(self::date($year, $month, 15)),
+                    $this->t('cvae.instalment.basis'), Period::year($year), ObligationKind::PAYMENT,
                     self::CVAE_PAGE, true, null, '1329-AC-SD',
-                    self::conditions($liable, null === $cvae ? 'Due only if last year\'s CVAE exceeded 1,500 €.' : null, null === $turnover ? 'And only above 500,000 € of turnover.' : null),
+                    self::conditions($liable, null === $cvae ? $this->t('cvae.instalment.condition') : null, null === $turnover ? $this->t('cvae.instalment.turnover') : null),
                 );
             }
         }
@@ -520,18 +526,18 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
         for ($year = max($created + 1, (int) $query->from()->format('Y')); $year <= (int) $query->to()->format('Y'); ++$year) {
             $published = Calendar::PROPERTY_TAX[$year] ?? null;
             $obligations[] = $this->make(
-                'fr.property-tax', \sprintf('Property tax %d (taxes foncières): payment', $year), self::SIE.', for the local authorities',
+                'fr.property-tax', $this->t('property-tax.title', $year), $this->t('office.sie.local'),
                 null === $published ? Holidays::nextWorkingDay(self::date($year, 10, 15)) : self::parse($published),
-                'CGI, art. 1380 and 1400, owed by the owner on 1 January (CGI, art. 1415); the date its notice gives', Period::year($year), ObligationKind::PAYMENT,
+                $this->t('property-tax.basis'), Period::year($year), ObligationKind::PAYMENT,
                 'https://www.impots.gouv.fr/calendrier-fiscal/'.$year.'-10', null !== $published, null, null, null,
-                'For the properties it owned on 1 January. The notice (in the professional account) gives the date: mid-October, as the DGFiP\'s calendar publishes it (individuals paying online have until the 20th).',
+                $this->t('property-tax.note'),
             );
             $obligations[] = $this->make(
-                'fr.occupation', \sprintf('Declaration of the occupation of residential premises on 1 January %d (Gérer mes biens immobiliers)', $year), self::SIE, self::date($year, 6, 30),
+                'fr.occupation', $this->t('occupation.title', $year), $this->t('office.sie'), self::date($year, 6, 30),
                 'CGI, art. 1418', Period::day(new PartialDate($year, 1, 1)), ObligationKind::DECLARATION,
                 self::OCCUPATION_PAGE, true, null, '1208-OD-SD',
-                ($homes ? '' : 'For residential premises only. ').'Due only when the occupation of a home changed since its last declaration (a new tenant, a vacancy), or for a home never declared.',
-                'Before 1 July, in the online service "Gérer mes biens immobiliers"; a fine of 150 € a premises when not filed (CGI, art. 1770 terdecies).',
+                ($homes ? '' : $this->t('occupation.residential')).$this->t('occupation.condition'),
+                $this->t('occupation.note'),
             );
         }
 
@@ -554,32 +560,32 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
             throw new \InvalidArgumentException('The option "approval_months" is from 1 to 12.');
         }
         [$basis, $who, $law] = match ($code) {
-            '5499' => ['Code de commerce, art. L223-26', 'The partners (ordinary general meeting)', true],
-            '5498' => ['Code de commerce, art. L223-31', 'The sole partner', true],
-            '5720' => ['Code de commerce, art. L227-9', 'The sole partner', true],
-            '5710' => ['The statutes (Code de commerce, art. L227-9)', 'The partners, as the statutes provide', false],
-            default => ['The statutes; the managers render account to the partners at least once a year (Code civil, art. 1856)', 'The partners (general meeting)', false],
+            '5499' => ['Code de commerce, art. L223-26', $this->t('office.partners'), true],
+            '5498' => ['Code de commerce, art. L223-31', $this->t('office.sole'), true],
+            '5720' => ['Code de commerce, art. L227-9', $this->t('office.sole'), true],
+            '5710' => [$this->t('approval.basis.sas'), $this->t('office.sas'), false],
+            default => [$this->t('approval.basis.sci'), $this->t('office.sci'), false],
         };
         $obligations = [];
         foreach ($years as [, $start, $end]) {
             $approval = self::addMonths($end, $law ? 6 : ($months ?? 6));
             $period = Period::between($start, $end);
             $obligations[] = $this->make(
-                'fr.accounts.approval', 'Approval of the annual accounts', $who, $approval,
+                'fr.accounts.approval', $this->t('approval.title'), $who, $approval,
                 $basis, $period, ObligationKind::MEETING,
                 $this->isSci($query) ? self::SCI_ACCOUNTS : self::ACCOUNTS_PAGE, true, null, null,
-                $law || null !== $months ? null : 'The statutes set the deadline: six months after the closing, the usual one, is assumed - give the option approval_months.',
-                $law ? 'Within six months of the closing; the president of the commercial court may extend it on a request filed before it ends.' : null,
+                $law || null !== $months ? null : $this->t('approval.condition'),
+                $law ? $this->t('approval.note') : null,
             );
             if ($this->isSci($query)) {
                 continue; // A civil company files no accounts with a registry.
             }
             $obligations[] = $this->make(
-                'fr.accounts.filing', 'Filing of the annual accounts with the registry (dépôt des comptes annuels)', 'Greffe du tribunal de commerce (through the guichet unique)', self::addMonths($approval, 1),
-                ('5710' === $code || '5720' === $code ? 'Code de commerce, art. L232-23' : 'Code de commerce, art. L232-22').'; Code de commerce, art. R123-111', $period, ObligationKind::FILING,
+                'fr.accounts.filing', $this->t('filing.title'), $this->t('office.greffe'), self::addMonths($approval, 1),
+                ('5710' === $code || '5720' === $code ? 'Code de commerce, art. L232-23' : 'Code de commerce, art. L232-22').('fr' === $this->language ? ' ; ' : '; ').'Code de commerce, art. R123-111', $period, ObligationKind::FILING,
                 self::ACCOUNTS_PAGE, true, self::addMonths($approval, 2), null,
-                $law || null !== $months ? null : 'Counted from the approval\'s assumed deadline.',
-                'Within a month of the approval, two months when filed online; counted here from the approval\'s deadline - an earlier approval brings it forward.',
+                $law || null !== $months ? null : $this->t('filing.condition'),
+                $this->t('filing.note'),
             );
         }
 
@@ -608,12 +614,12 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
             }
             $next = $month->modify('+1 month');
             $obligations[] = $this->make(
-                'fr.dsn', \sprintf('DSN for %s (déclaration sociale nominative) and its contributions', $month->format('Y-m')), 'Urssaf and the social bodies (net-entreprises.fr)',
+                'fr.dsn', $this->t('dsn.title', Texts::month($month, $this->language)), $this->t('office.urssaf'),
                 Holidays::nextWorkingDay(self::date((int) $next->format('Y'), (int) $next->format('n'), $day)),
-                'Code de la sécurité sociale, art. L133-5-3 and R133-14', Period::between($month, $next->modify('-1 day')), ObligationKind::DECLARATION,
+                $this->t('dsn.basis'), Period::between($month, $next->modify('-1 day')), ObligationKind::DECLARATION,
                 self::DSN_PAGE, true, null, null,
-                null === $headcount ? 'The 15th below 50 employees; the 5th from 50 - give the option headcount.' : null,
-                'Moved to the next working day when the day is not one.',
+                null === $headcount ? $this->t('dsn.condition') : null,
+                $this->t('dsn.note'),
             );
         }
 
@@ -668,7 +674,13 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
         string $code, string $title, string $office, \DateTimeImmutable $dueOn, string $legalBasis, Period $period, ObligationKind $kind,
         ?string $url = null, bool $confirmed = true, ?\DateTimeImmutable $onlineDueOn = null, ?string $form = null, ?string $condition = null, ?string $note = null,
     ): Obligation {
-        return new Obligation($code, $title, $office, $dueOn, $legalBasis, $period, $kind, $this->name(), $url, $confirmed, $onlineDueOn, $form, $condition, $note);
+        return new Obligation($code, $title, $office, $dueOn, $legalBasis, $period, $kind, $this->name(), $url, $confirmed, $onlineDueOn, $form, $condition, $note, $this->language);
+    }
+
+    /** That text in the current call's language. */
+    private function t(string $key, string|int ...$values): string
+    {
+        return Texts::get($key, $this->language, ...$values);
     }
 
     private static function conditions(?string ...$parts): ?string
