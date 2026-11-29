@@ -1,0 +1,28 @@
+{
+    "$schema": "https://github.com/glitchr-omnisense/contracts/blob/1.x/resources/usage-policy.schema.json",
+    "provider": "france",
+    "rateLimits": [],
+    "concurrency": null,
+    "rights": {
+        "commercial": "allowed",
+        "openSourceRequired": false,
+        "caching": {"permission": "allowed", "maxTtl": null},
+        "storage": "allowed",
+        "redistribution": "allowed",
+        "attribution": {"required": false, "text": null, "url": null, "where": []},
+        "licence": "MIT",
+        "retention": null
+    },
+    "requirements": {
+        "key": false,
+        "userAgent": {"required": false, "pattern": null}
+    },
+    "provenance": {
+        "terms": "https://www.legifrance.gouv.fr/contenu/pied-de-page/open-data-et-api",
+        "policy": null,
+        "verifiedAt": "2026-11-29",
+        "declaredBy": "maintainer",
+        "contact": null,
+        "notes": "No service is called: the rules and dates are this package's own code and data (MIT), written from the official texts (Légifrance: its content under the Licence Ouverte 2.0, etalab-2.0, read on 2026-11-29) and the DGFiP's published calendar (impots.gouv.fr). Nothing limits how often it is asked (rateLimits: []); an answer may be kept as long as the site likes, though the rules change each year with the finance law."
+    }
+}
