@@ -253,7 +253,7 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
                     continue;
                 }
                 $obligations[] = $this->make(
-                    'fr.is.instalment', $this->t('is.instalment.title', $number + 1, \count($dates)), $this->t('office.sie'), $dueOn,
+                    'fr.is.instalment.'.($number + 1), $this->t('is.instalment.title', $number + 1, \count($dates)), $this->t('office.sie'), $dueOn,
                     $this->t('is.instalment.basis'), $period, ObligationKind::PAYMENT,
                     [] === $skipped ? self::BOFIP_INSTALMENTS : self::BOFIP_NEW_COMPANIES, true, null, '2571-SD',
                     null === $tax ? $this->t('is.instalment.condition') : null,
@@ -393,7 +393,7 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
                     }
                     $dueOn = Holidays::nextWorkingDay($date);
                     $obligations[] = $this->make(
-                        'fr.vat.ca12.instalment', $this->t('ca12.instalment.title', $this->t('month.'.$month), $year, $share), $this->t('office.sie'), $dueOn,
+                        'fr.vat.ca12.instalment.'.\sprintf('%02d', $month), $this->t('ca12.instalment.title', $this->t('month.'.$month), $year, $share), $this->t('office.sie'), $dueOn,
                         $this->t('ca12.instalment.basis'), Period::between($start, $end), ObligationKind::PAYMENT,
                         $year >= 2026 ? self::RSI_ABOLISHED : Calendar::url($year, $month), false, null, '3514-SD',
                         null === $vat ? $this->t('ca12.instalment.condition') : null,
@@ -497,8 +497,9 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
                 continue;
             }
             foreach ([6 => 'first', 9 => 'second'] as $month => $which) {
+                $number = 6 === $month ? 1 : 2;
                 $obligations[] = $this->make(
-                    'fr.cvae.instalment', $this->t('cvae.instalment.'.$which, $year), $this->t('office.sie'), Holidays::nextWorkingDay(self::date($year, $month, 15)),
+                    'fr.cvae.instalment.'.$number, $this->t('cvae.instalment.'.$which, $year), $this->t('office.sie'), Holidays::nextWorkingDay(self::date($year, $month, 15)),
                     $this->t('cvae.instalment.basis'), Period::year($year), ObligationKind::PAYMENT,
                     self::CVAE_PAGE, true, null, '1329-AC-SD',
                     self::conditions($liable, null === $cvae ? $this->t('cvae.instalment.condition') : null, null === $turnover ? $this->t('cvae.instalment.turnover') : null),

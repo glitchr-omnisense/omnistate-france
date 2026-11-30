@@ -28,6 +28,15 @@ Any other profile: `supports()` is false and `obligations()` throws `NotSupporte
 `France::legalForm($code)` gives the `LegalForm` with its name and short name;
 `France::taxRegime($query)` the regime the rules apply (the query's, else the form's default).
 
+## Codes
+
+Each obligation of an answer is one code and one period: an application may find it again by them,
+its date aside (a date corrected next year then updates it). The instalments of a series - the
+corporate tax's four, the simplified VAT's July and December, the CVAE's two - each have their own
+code (`fr.is.instalment.1` to `.4`, numbered in the year's order, the first after the closing day
+the table names; `fr.vat.ca12.instalment.07` and `.12`; `fr.cvae.instalment.1` and `.2`), since
+they share their period (the financial year, the tax year).
+
 ## Languages
 
 It writes in English and in French: `ObligationQuery`'s `locale` (`fr`, `fr-FR`, `fr_FR`), English
@@ -99,7 +108,7 @@ fixed 15 May; none is law on 2026-11-29.
 | Code | Due | Basis | Source |
 |---|---|---|---|
 | `fr.is.balance` (2572) | the 15th of the fourth month after the closing; 15 May for a 31 December closing | CGI, art. 1668, 2 | calendar; art. 1668 |
-| `fr.is.instalment` (2571) | 15 March, 15 June, 15 September, 15 December; which four by the closing day (20 Nov-19 Feb: Mar, Jun, Sep, Dec; 20 Feb-19 May: Jun, Sep, Dec, Mar; 20 May-19 Aug: Sep, Dec, Mar, Jun; 20 Aug-19 Nov: Dec, Mar, Jun, Sep); a year of another length: as many as the quarterly days it holds | CGI, art. 1668, 1; ann. III, art. 358 to 360 bis | BOI-IS-DECLA-20-10 § 60-70 |
+| `fr.is.instalment.1` to `.4` (2571; `.n` for a year holding more quarterly days) | 15 March, 15 June, 15 September, 15 December; which four by the closing day (20 Nov-19 Feb: Mar, Jun, Sep, Dec; 20 Feb-19 May: Jun, Sep, Dec, Mar; 20 May-19 Aug: Sep, Dec, Mar, Jun; 20 Aug-19 Nov: Dec, Mar, Jun, Sep); a year of another length: as many as the quarterly days it holds | CGI, art. 1668, 1; ann. III, art. 358 to 360 bis | BOI-IS-DECLA-20-10 § 60-70 |
 
 None during a new company's first financial year (CGI, art. 1668, 1; BOI-IS-DECLA-20-30 § 1). After
 it, the first instalment falling before that year's return is due is "admitted" with the second
@@ -114,7 +123,7 @@ is 3,000 € or less (ann. III, art. 359, 3) or it made no taxable profit: a `co
 | `fr.vat.ca3.monthly` | normal, monthly | in the next month, on the company's day between the 15th and the 24th (its professional account; the calendar gives the range each month) | CGI, art. 287, 1; ann. IV, art. 39 | calendar (every month 2025-2027) |
 | `fr.vat.ca3.quarterly` | normal, quarterly; the simplified regime's companies from 2027 | the month after the quarter, same day | the same | the same; impots.gouv.fr, 22 September 2026 |
 | `fr.vat.ca12` | simplified | 31 December closing: the second working day after 1 May (no extension online); another: within three months | CGI, art. 287, 3 | calendar May 2025, 2026; impots.gouv.fr: the last one, 4 May 2027 |
-| `fr.vat.ca12.instalment` | simplified | July (55 %) and December (40 %), on the company's day; none when last year's VAT was under 1,000 € | CGI, art. 287, 3 | calendar July and December 2025, 2026 |
+| `fr.vat.ca12.instalment.07`, `.12` | simplified | July (55 %) and December (40 %), on the company's day; none when last year's VAT was under 1,000 € | CGI, art. 287, 3 | calendar July and December 2025, 2026 |
 
 The simplified regime ends on 1 January 2027 (loi n° 2025-127 de finances pour 2025, art. 38;
 impots.gouv.fr, "Le régime simplifié d'imposition à la TVA est supprimé à compter du 1er janvier
@@ -134,7 +143,7 @@ the range.
 | `fr.cfe.instalment` | 15 June, when last year's CFE was 3,000 € or more | CGI, art. 1679 quinquies | the SCI booklet; calendar June 2026 |
 | `fr.cvae.1330` | the second working day after 1 May, for last year, +15 days online; when the turnover exceeds 152,500 € | CGI, art. 1586 octies | F23546 (22 July 2026); calendar May 2025, 2026 |
 | `fr.cvae.balance` (1329-DEF) | the second working day after 1 May, for last year; above 500,000 € of turnover, not for the year of creation | CGI, art. 1679 septies | the same |
-| `fr.cvae.instalment` (1329-AC) | 15 June and 15 September, when last year's CVAE exceeded 1,500 € | CGI, art. 1679 septies | F23546; calendar June and September 2026 |
+| `fr.cvae.instalment.1`, `.2` (1329-AC) | 15 June and 15 September, when last year's CVAE exceeded 1,500 € | CGI, art. 1679 septies | F23546; calendar June and September 2026 |
 
 An SCI letting unfurnished homes is outside the CFE (and so the CVAE): CGI, art. 1447, I, the
 DGFiP's SCI booklet ("autres que des immeubles nus à usage d'habitation"), F23547. Letting other

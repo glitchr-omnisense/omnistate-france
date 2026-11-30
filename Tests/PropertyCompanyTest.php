@@ -105,7 +105,7 @@ final class PropertyCompanyTest extends ObligationsTestCase
         $dates = self::dates(self::ask('6540', '2015-06-01', 2026, tax: TaxRegime::CORPORATE_TAX, property: true, options: self::HOMES + ['corporate_tax' => 5000]));
         self::assertSame(['2026-05-05'], $dates['fr.2065']);
         self::assertSame(['2026-05-15'], $dates['fr.is.balance']);
-        self::assertSame(['2026-03-16', '2026-06-15', '2026-09-15', '2026-12-15'], $dates['fr.is.instalment']);
+        self::assertSame(['2026-03-16', '2026-06-15', '2026-09-15', '2026-12-15'], self::series($dates, 'fr.is.instalment'));
         self::assertArrayNotHasKey('fr.2072', $dates);
     }
 }

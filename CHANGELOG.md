@@ -20,6 +20,10 @@ workflow refuses a tag without one.
   option), Easter, working days, the n-th working day after a date.
 - `Calendar` (internal): the dates the DGFiP published for 2025, 2026 and 2027.
 - `policy.json`: no service called, nothing limited.
+- Each instalment has a code of its own - `fr.is.instalment.1` to `.4`, `fr.vat.ca12.instalment.07`
+  and `.12`, `fr.cvae.instalment.1` and `.2` (they were `fr.is.instalment`, `fr.vat.ca12.instalment`,
+  `fr.cvae.instalment`) - so that no two obligations of an answer share a code and a period: an
+  application keying them so kept one instalment of four.
 - English and French: every obligation's title, office, legal basis, condition and note in the
   query's `locale` (`fr`, `fr-FR`), in the administration's own terms, English for any other
   language; codes, forms, URLs and dates unchanged. `Texts` (internal) holds both.

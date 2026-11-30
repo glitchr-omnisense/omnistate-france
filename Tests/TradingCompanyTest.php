@@ -31,7 +31,10 @@ final class TradingCompanyTest extends ObligationsTestCase
             'fr.cfe.instalment' => ['2026-06-15'],
             'fr.cvae.1330' => ['2026-05-05'],
             'fr.is.balance' => ['2026-05-15'],
-            'fr.is.instalment' => ['2026-03-16', '2026-06-15', '2026-09-15', '2026-12-15'],
+            'fr.is.instalment.1' => ['2026-03-16'],
+            'fr.is.instalment.2' => ['2026-06-15'],
+            'fr.is.instalment.3' => ['2026-09-15'],
+            'fr.is.instalment.4' => ['2026-12-15'],
             'fr.vat.ca3.monthly' => ['2026-01-15', '2026-02-16', '2026-03-16', '2026-04-15', '2026-05-15', '2026-06-15', '2026-07-15', '2026-08-17', '2026-09-15', '2026-10-15', '2026-11-16', '2026-12-15'],
         ], self::dates($obligations), 'no CVAE to pay under 500,000 € of turnover');
 
@@ -65,7 +68,10 @@ final class TradingCompanyTest extends ObligationsTestCase
             'fr.cfe' => ['2027-12-15'],
             'fr.cvae.1330' => ['2027-05-04'],
             'fr.is.balance' => ['2027-05-18'],
-            'fr.is.instalment' => ['2027-03-15', '2027-06-15', '2027-09-15', '2027-12-15'],
+            'fr.is.instalment.1' => ['2027-03-15'],
+            'fr.is.instalment.2' => ['2027-06-15'],
+            'fr.is.instalment.3' => ['2027-09-15'],
+            'fr.is.instalment.4' => ['2027-12-15'],
             'fr.vat.ca3.monthly' => ['2027-01-15', '2027-02-15', '2027-03-15', '2027-04-15', '2027-05-18', '2027-06-15', '2027-07-15', '2027-08-16', '2027-09-15', '2027-10-15', '2027-11-15', '2027-12-15'],
         ], self::dates($obligations), 'no CFE instalment under 3,000 € last year');
 
@@ -100,18 +106,18 @@ final class TradingCompanyTest extends ObligationsTestCase
         $dates = self::dates($in2026);
         self::assertSame(['2026-05-05'], $dates['fr.vat.ca12']);
         self::assertTrue(self::one($in2026, 'fr.vat.ca12')->confirmed);
-        self::assertSame(['2026-07-15', '2026-12-15'], $dates['fr.vat.ca12.instalment'], 'its last two instalments');
+        self::assertSame(['2026-07-15', '2026-12-15'], self::series($dates, 'fr.vat.ca12.instalment'), 'its last two instalments');
         self::assertArrayNotHasKey('fr.vat.ca3.quarterly', $dates);
 
         $in2027 = self::ask('5499', '2020-02-01', 2027, vat: VatRegime::SIMPLIFIED, options: self::SMALL + ['vat_last_year' => 5000]);
         $dates = self::dates($in2027);
         self::assertSame(['2027-05-04'], $dates['fr.vat.ca12'], 'the last CA12, for 2026 (impots.gouv.fr, 22 September 2026)');
         self::assertTrue(self::one($in2027, 'fr.vat.ca12')->confirmed);
-        self::assertArrayNotHasKey('fr.vat.ca12.instalment', $dates, 'no instalment in 2027 for a calendar year');
+        self::assertSame([], self::series($dates, 'fr.vat.ca12.instalment'), 'no instalment in 2027 for a calendar year');
         self::assertSame(['2027-04-15', '2027-07-15', '2027-10-15'], $dates['fr.vat.ca3.quarterly'], 'quarterly CA3s from the first quarter of 2027');
 
         $none = self::dates(self::ask('5499', '2020-02-01', 2026, vat: VatRegime::SIMPLIFIED, options: self::SMALL + ['vat_last_year' => 600]));
-        self::assertArrayNotHasKey('fr.vat.ca12.instalment', $none, 'under 1,000 € of VAT last year');
+        self::assertSame([], self::series($none, 'fr.vat.ca12.instalment'), 'under 1,000 € of VAT last year');
     }
 
     public function testAYearClosingOn30June(): void
@@ -122,7 +128,7 @@ final class TradingCompanyTest extends ObligationsTestCase
         self::assertTrue(self::one($obligations, 'fr.2065')->confirmed);
         self::assertSame('2026-10-15', self::one($obligations, 'fr.2065')->onlineDueOn?->format('Y-m-d'));
         self::assertSame(['2026-10-15'], $dates['fr.is.balance'], 'the 15th of the fourth month');
-        self::assertSame(['2026-03-16', '2026-06-15', '2026-09-15', '2026-12-15'], $dates['fr.is.instalment'], 'two years\' instalments: September to June each');
+        self::assertSame(['2026-03-16', '2026-06-15', '2026-09-15', '2026-12-15'], self::series($dates, 'fr.is.instalment'), 'two years\' instalments: September to June each');
         self::assertSame('2025-07-01/2026-06-30', (string) self::one($obligations, 'fr.is.instalment', '2026-06-15')->period);
         self::assertSame('2026-07-01/2027-06-30', (string) self::one($obligations, 'fr.is.instalment', '2026-09-15')->period);
         self::assertSame(['2026-12-30'], $dates['fr.accounts.approval']);
@@ -146,7 +152,7 @@ final class TradingCompanyTest extends ObligationsTestCase
         $dates = self::dates($first);
         self::assertSame(['2026-12-31'], $dates['fr.cfe.1447-c']);
         self::assertArrayNotHasKey('fr.cfe', $dates, 'no CFE for the year of creation');
-        self::assertArrayNotHasKey('fr.is.instalment', $dates, 'no instalment in the first financial year');
+        self::assertSame([], self::series($dates, 'fr.is.instalment'), 'no instalment in the first financial year');
         self::assertArrayNotHasKey('fr.2065', $dates);
         self::assertSame(['2026-04-15', '2026-05-15', '2026-06-15', '2026-07-15', '2026-08-17', '2026-09-15', '2026-10-15', '2026-11-16', '2026-12-15'], $dates['fr.vat.ca3.monthly'], 'from the month it was created');
         self::assertSame(['2026-04-15', '2026-05-15', '2026-06-15', '2026-07-15', '2026-08-17', '2026-09-15', '2026-10-15', '2026-11-16', '2026-12-15'], $dates['fr.dsn']);
@@ -157,7 +163,7 @@ final class TradingCompanyTest extends ObligationsTestCase
         self::assertSame(['2027-05-04'], $dates['fr.2065']);
         self::assertSame('2026-03-02/2026-12-31', (string) self::one($second, 'fr.2065')->period);
         self::assertSame(['2027-05-18'], $dates['fr.is.balance']);
-        self::assertSame(['2027-06-15', '2027-09-15', '2027-12-15'], $dates['fr.is.instalment'], 'March\'s is admitted with June\'s: the first year\'s return is not due yet');
+        self::assertSame(['2027-06-15', '2027-09-15', '2027-12-15'], self::series($dates, 'fr.is.instalment'), 'March\'s is admitted with June\'s: the first year\'s return is not due yet');
         self::assertStringContainsString('2027-03-15', (string) self::one($second, 'fr.is.instalment', '2027-06-15')->note);
         self::assertSame(['2027-12-15'], $dates['fr.cfe']);
         self::assertArrayNotHasKey('fr.cfe.instalment', $dates);
@@ -172,7 +178,7 @@ final class TradingCompanyTest extends ObligationsTestCase
     {
         $dates = self::dates(self::ask('5710', '2026-10-01', 2027, vat: VatRegime::NORMAL_MONTHLY, options: self::SMALL, firstClosing: '2027-12-31'));
         self::assertArrayNotHasKey('fr.2065', $dates, 'its first year closes on 31 December 2027: its return is due in 2028');
-        self::assertArrayNotHasKey('fr.is.instalment', $dates);
+        self::assertSame([], self::series($dates, 'fr.is.instalment'));
         self::assertSame(['2027-12-15'], $dates['fr.cfe']);
     }
 

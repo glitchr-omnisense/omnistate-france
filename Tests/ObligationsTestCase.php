@@ -48,12 +48,35 @@ abstract class ObligationsTestCase extends TestCase
         return $dates;
     }
 
-    /** @param list<Obligation> $obligations */
+    /**
+     * The due dates of a series of codes ("fr.is.instalment" for "fr.is.instalment.1", ".2"...), in date order.
+     *
+     * @param array<string, list<string>> $dates
+     *
+     * @return list<string>
+     */
+    protected static function series(array $dates, string $prefix): array
+    {
+        $found = [];
+        foreach ($dates as $code => $days) {
+            if (str_starts_with($code, $prefix.'.') && 1 === preg_match('/^\d+$/', substr($code, \strlen($prefix) + 1))) {
+                array_push($found, ...$days);
+            }
+        }
+        sort($found);
+
+        return $found;
+    }
+
+    /** @param list<Obligation> $obligations the obligation of that code (or of that series' codes: "fr.is.instalment") */
     protected static function one(array $obligations, string $code, ?string $dueOn = null): Obligation
     {
-        foreach ($obligations as $obligation) {
-            if ($obligation->code === $code && (null === $dueOn || $obligation->dueOn->format('Y-m-d') === $dueOn)) {
-                return $obligation;
+        foreach ([false, true] as $series) {
+            foreach ($obligations as $obligation) {
+                $matches = $series ? 1 === preg_match('/^'.preg_quote($code, '/').'\.\d+$/', $obligation->code) : $obligation->code === $code;
+                if ($matches && (null === $dueOn || $obligation->dueOn->format('Y-m-d') === $dueOn)) {
+                    return $obligation;
+                }
             }
         }
         self::fail(\sprintf('No %s%s.', $code, null === $dueOn ? '' : ' due on '.$dueOn));

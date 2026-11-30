@@ -60,7 +60,7 @@ final class LocaleTest extends ObligationsTestCase
         self::assertSame([
             'fr.2065', 'fr.2072', 'fr.accounts.approval', 'fr.accounts.filing', 'fr.cfe', 'fr.cfe.1447-c', 'fr.cfe.instalment', 'fr.cvae.1330', 'fr.cvae.balance', 'fr.cvae.instalment',
             'fr.dsn', 'fr.is.balance', 'fr.is.instalment', 'fr.occupation', 'fr.property-tax', 'fr.vat.ca12', 'fr.vat.ca12.instalment', 'fr.vat.ca3.monthly', 'fr.vat.ca3.quarterly',
-        ], array_keys(self::sorted($codes)), 'every code it writes was compared');
+        ], array_keys(self::sorted(array_fill_keys(array_map(static fn (string $code): string => (string) preg_replace('/^(.+\.instalment)\.\d+$/', '$1', $code), array_keys($codes)), true))), 'every code it writes was compared');
     }
 
     public function testTheAdministrationsOwnTerms(): void
