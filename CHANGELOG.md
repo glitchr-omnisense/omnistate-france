@@ -6,6 +6,8 @@ workflow refuses a tag without one.
 
 ## Unreleased
 
+## [1.0.0] - 2026-11-30
+
 ### Added
 - `France`, omnistate's first obligation register: the dated legal and tax obligations of a French
   SCI (income tax or corporate tax), SARL, EURL, SAS or SASU (at corporate tax) from its profile -
