@@ -134,6 +134,19 @@ while the turnover stays within 1,000,000 € (1,100,000 € in the current year
 company's own: always `confirmed: false`; without `vat_due_day`, the 15th (moved), the earliest of
 the range.
 
+A year not closed on 31 December (BOI-TVA-DECLA-20-20-30-20): its CA12 E within three months of
+the closing (§ 160, CGI ann. II art. 242 septies A), with no extension online (the calendar grants
+the 15 days to the 2065 alone); its instalments in July (55 %) and December (40 %) whatever the
+closing (§ 170) - for a closing on 31 August, December's is the first of the year (§ 320). Across
+the regime's end, impots.gouv.fr's notice of 22 September 2026 sets the transition (it, not the
+general rule of a company leaving the regime, CGI ann. II art. 242 septies F, which would close a
+period on 31 December 2026): a year closing from January to November 2027 stays under the regime
+until its closing, files its last CA12 E 2026/2027 within three months, owes the July 2027
+instalment when last year's VAT exceeded 1,000 € (January to June closings: none), no December
+2027 instalment, then CA3s from "the first month or quarter following the closing". Whether a
+first quarterly CA3 starts the day after the closing or with the next calendar quarter is not
+stated: the next calendar quarter here, `confirmed: false`, with a note.
+
 ### CFE and CVAE
 
 | Code | Due | Basis | Source |
@@ -193,6 +206,9 @@ Not returned - not verified, or due on an event rather than a date:
 - An EURL, a SARL de famille or any company at income tax but an SCI: their results go on the
   partners' own returns (2031, 2035...), whose rules depend on the activity.
 - The simplified regime's instalments during a company's first year: set by the SIE, not verified.
+- The first CA3 of a year closed from January to November 2027 under the simplified regime: the
+  notice says "the first month or quarter following the closing" and no more; the next calendar
+  quarter is returned, unconfirmed, and the months between the closing and it are not.
 - The SAS's and the SCI's approval deadline in law: there is none (statutes); returned only as the
   statutes' (`approval_months`) or as six months with a `condition`.
 - The VAT day of a given company (art. 39 of annex IV allots it by legal form, name and place):

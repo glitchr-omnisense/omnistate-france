@@ -340,7 +340,8 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
                 $this->t('office.sie'), $dueOn,
                 $this->t('ca3.basis'), Period::between($start, $periodEnd), ObligationKind::DECLARATION,
                 null !== $quarterlyFrom && $month < self::date(2028, 1, 1) ? self::RSI_ABOLISHED : Calendar::url((int) $dueOn->format('Y'), (int) $dueOn->format('n')), false, null, '3310-CA3-SD',
-                note: $this->t(null === $day ? 'ca3.note.day' : 'ca3.note.given').(null !== $quarterlyFrom ? $this->t('ca3.note.rsi') : ''),
+                note: $this->t(null === $day ? 'ca3.note.day' : 'ca3.note.given').(null !== $quarterlyFrom ? $this->t('ca3.note.rsi') : '')
+                    .(null !== $quarterlyFrom && $month->format('Y-m-d') === $quarterlyFrom->format('Y-m-d') && $quarterlyFrom > self::date(2027, 1, 1) ? $this->t('ca3.note.offset') : ''),
             );
         }
 
@@ -379,7 +380,7 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
                 'fr.vat.ca12', $this->t('ca12.title'), $this->t('office.sie'), $due,
                 $this->t('ca12.basis'), Period::between($start, $end), ObligationKind::DECLARATION,
                 $end >= self::date(2026, 1, 1) ? self::RSI_ABOLISHED : Calendar::url((int) $due->format('Y'), (int) $due->format('n')), $confirmed, null, '3517-S-SD',
-                note: $this->t('ca12.note'),
+                note: $this->t('ca12.note').($end >= self::date(2027, 1, 1) ? $this->t('ca12.note.last') : ''),
             );
             if (0 === $index || (null !== $vat && $vat < 1000)) {
                 continue; // The first year's instalments are not returned (docs, "Verified, and not").

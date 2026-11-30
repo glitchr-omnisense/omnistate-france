@@ -101,6 +101,10 @@ final class Texts
             'en' => ' The simplified regime ends on 1 January 2027: quarterly while the turnover stays within 1,000,000 € in the previous year and 1,100,000 € in the current one, monthly beyond or on request.',
             'fr' => ' Le régime simplifié est supprimé au 1er janvier 2027 : déclaration trimestrielle tant que le chiffre d\'affaires ne dépasse pas 1 000 000 € l\'année précédente et 1 100 000 € l\'année en cours, mensuelle au-delà ou sur option.',
         ],
+        'ca3.note.offset' => [
+            'en' => ' The first CA3 after a financial year not closed on 31 December covers "the first month or quarter following the closing of the 2026/2027 year" (impots.gouv.fr, 22 September 2026): whether a quarterly one starts on the day after the closing or with the next calendar quarter is not stated - the next calendar quarter here, unconfirmed; the months in between are to be asked of the SIE.',
+            'fr' => ' La première CA3 après un exercice décalé porte sur le « premier mois ou trimestre suivant la clôture de l\'exercice 2026/2027 » (impots.gouv.fr, 22 septembre 2026) : le point de départ d\'une première déclaration trimestrielle (lendemain de la clôture ou trimestre civil suivant) n\'est pas précisé - ici le trimestre civil suivant, non confirmé ; les mois intermédiaires sont à voir avec le SIE.',
+        ],
         'ca12.title' => ['en' => 'Annual VAT return of the simplified regime (CA12)', 'fr' => 'Déclaration annuelle de TVA du régime simplifié (CA12)'],
         'ca12.basis' => [
             'en' => 'CGI, art. 287, 3; the regime abolished from 1 January 2027 (loi n° 2025-127 de finances pour 2025, art. 38)',
@@ -109,6 +113,10 @@ final class Texts
         'ca12.note' => [
             'en' => 'A 31 December closing: the second working day after 1 May; another closing: within three months. The last ones are those of the years closed until November 2027.',
             'fr' => 'Exercice clos le 31 décembre : le 2e jour ouvré suivant le 1er mai ; autre clôture : dans les trois mois. Les dernières sont celles des exercices clos jusqu\'en novembre 2027.',
+        ],
+        'ca12.note.last' => [
+            'en' => ' This is the last one (CA12 E 2026/2027): the regime ends with this year, which stays under it until its closing; the July 2027 instalment is due for it when last year\'s VAT exceeded 1,000 €, December 2027\'s is not; then the normal regime\'s CA3 from the month or quarter following the closing (impots.gouv.fr, 22 September 2026).',
+            'fr' => ' C\'est la dernière (CA12 E 2026/2027) : le régime prend fin avec cet exercice, qui y reste jusqu\'à sa clôture ; l\'acompte de juillet 2027 est dû si la TVA exigible de l\'exercice précédent excède 1 000 €, celui de décembre 2027 ne l\'est pas ; puis CA3 du régime réel normal à compter du premier mois ou trimestre suivant la clôture (impots.gouv.fr, 22 septembre 2026).',
         ],
         'ca12.instalment.title' => [
             'en' => 'VAT instalment of %s %d of the simplified regime (%s of last year\'s VAT)',

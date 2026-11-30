@@ -24,6 +24,9 @@ workflow refuses a tag without one.
   and `.12`, `fr.cvae.instalment.1` and `.2` (they were `fr.is.instalment`, `fr.vat.ca12.instalment`,
   `fr.cvae.instalment`) - so that no two obligations of an answer share a code and a period: an
   application keying them so kept one instalment of four.
+- The simplified VAT regime's last year when it is not a calendar one: its last CA12 E's note says
+  so, the first CA3 after it carries a note and stays unconfirmed (where it starts is not stated by
+  the DGFiP); `Tests/SimplifiedOffsetYearTest.php` pins a 31 August closing over 2026-2028.
 - English and French: every obligation's title, office, legal basis, condition and note in the
   query's `locale` (`fr`, `fr-FR`), in the administration's own terms, English for any other
   language; codes, forms, URLs and dates unchanged. `Texts` (internal) holds both.
