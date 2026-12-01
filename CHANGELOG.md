@@ -6,6 +6,18 @@ workflow refuses a tag without one.
 
 ## Unreleased
 
+### Added
+- `TaxAccount`, omnistate's first filing register (`FilingStatusInterface`): what a company filed and
+  paid, read in its professional space on impots.gouv.fr as a person signs in to it there and then -
+  the image to copy (`challenge()`), the identifiers typed and sent once to the sign-in's host alone
+  (`signIn()`), then the tax account's pages read (`filings()`): the CA12 and its instalments (3517,
+  3514), the 2065, the corporate tax's balance and instalments (2572, 2571, each under its financial
+  year and number, as `France` gives them), the CFE paid. Read only, the two hosts of impots.gouv.fr
+  alone, one attempt (never retried: the account locks), the selected company checked against the
+  SIREN asked; a page that does not read as expected is an `UnavailableException`, never a guess.
+- `France::instalmentDates()` (internal): the corporate tax's instalment days, shared with `TaxAccount`.
+- Requires `symfony/http-client-contracts` and `ext-dom` (`TaxAccount`); `France` still asks no service.
+
 ## [1.0.0] - 2026-11-30
 
 ### Added

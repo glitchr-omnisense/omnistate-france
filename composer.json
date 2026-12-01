@@ -8,8 +8,10 @@
     "authors": [{"name": "Marco Meyer", "email": "marco.meyer@glitchr.io"}],
     "require": {
         "php": ">=8.2",
+        "ext-dom": "*",
         "omnisense/contracts": "^1.0",
-        "omnisense/omnistate": "^1.1"
+        "omnisense/omnistate": "^1.2",
+        "symfony/http-client-contracts": "^3.0"
     },
     "require-dev": {
         "phpstan/phpstan": "^2.1",

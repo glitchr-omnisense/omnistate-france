@@ -23,6 +23,6 @@
         "verifiedAt": "2026-11-29",
         "declaredBy": "maintainer",
         "contact": null,
-        "notes": "No service is called: the rules and dates are this package's own code and data (MIT), written from the official texts (Légifrance: its content under the Licence Ouverte 2.0, etalab-2.0, read on 2026-11-29) and the DGFiP's published calendar (impots.gouv.fr). Nothing limits how often it is asked (rateLimits: []); an answer may be kept as long as the site likes, though the rules change each year with the finance law."
+        "notes": "No service is called: the rules and dates are this package's own code and data (MIT), written from the official texts (Légifrance: its content under the Licence Ouverte 2.0, etalab-2.0, read on 2026-11-29) and the DGFiP's published calendar (impots.gouv.fr). Nothing limits how often it is asked (rateLimits: []); an answer may be kept as long as the site likes, though the rules change each year with the finance law. TaxAccount (2026-12-01) reads the company's own professional space on impots.gouv.fr only as its user signs in there and then (a captcha each time): one sign-in, a few pages read, nothing stored by the package; the account's own terms apply to that user."
     }
 }

@@ -272,8 +272,10 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
      * names for the last one, as many as the year holds quarterly days.
      *
      * @return list<\DateTimeImmutable>
+     *
+     * @internal also how TaxAccount numbers the instalments it reads
      */
-    private function instalmentDates(\DateTimeImmutable $start, \DateTimeImmutable $end): array
+    public static function instalmentDates(\DateTimeImmutable $start, \DateTimeImmutable $end): array
     {
         $day = (int) $end->format('nd');
         $lastMonth = match (true) {

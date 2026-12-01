@@ -193,6 +193,34 @@ Months are added on the same day or the month's last when it has fewer: 30 June 
 |---|---|---|---|
 | `fr.dsn` | the 15th of the next month (the 5th from 50 employees), moved to the next working day | Code de la sécurité sociale, L133-5-3, R133-14 | entreprendre.service-public.fr F34059 (4 May 2026); calendar (every month) |
 
+## The tax account (impots.gouv.fr)
+
+`Omnistate\France\TaxAccount` implements omnistate's `FilingStatusInterface`: it reads, in the
+company's « espace professionnel », what was filed and paid, for an application to mark those
+deadlines done. It takes any client of `symfony/http-client-contracts` (`symfony/http-client`'s `HttpClient::create()`).
+
+```php
+$account = new TaxAccount(HttpClient::create());
+$challenge = $account->challenge();             // $challenge->image: a data: URI to show
+$session = $account->signIn($challenge, new SignIn($email, $password, $typedCharacters));
+$filings = $account->filings($session, '552032534', Period::between($from, $to));
+```
+
+- A person signs in, there and then: the image (captcha) is on every sign-in and is never solved by
+  a program; the identifiers are posted once to `cfspro-idp.impots.gouv.fr` and kept nowhere
+  (`SignIn` cannot be serialized; `#[SensitiveParameter]`). One attempt: a refusal is said (wrong
+  identifiers, wrong characters, access suspended), never retried.
+- Read only: plain GETs of the tax account's pages, the links taken from its menu, only the hosts
+  `cfspro.impots.gouv.fr` and `cfspro-idp.impots.gouv.fr` over HTTPS; nothing filed, paid or changed.
+- The company selected in the account must be the SIREN asked (`NotSupportedException` otherwise).
+- What it reads: the VAT returns (CA12 `fr.vat.ca12`, its instalments `fr.vat.ca12.instalment.07`
+  and `.12`), the 2065 (`fr.2065`), the corporate tax's statements (2572 `fr.is.balance`, 2571
+  `fr.is.instalment.<n>`, under the financial year the 2065 and CA12 give), the CFE paid (`fr.cfe`).
+  Several deposits of one obligation: the first day. A form it does not know is left out.
+- A page that does not read as expected (a column moved, a table gone, a step it does not know) is
+  an `UnavailableException`: nothing is returned from a page half read.
+- Not read: the SCI's 2072, the CVAE, a CA3 (normal regime): not seen in an account yet.
+
 ## Verified, and not
 
 Verified: every rule in the tables above, against the source named, on 2026-11-29; the dates of
@@ -222,7 +250,9 @@ Not returned - not verified, or due on an event rather than a date:
 
 ## Errors
 
-None but `NotSupportedException` (a profile it does not support) and `InvalidArgumentException`
+`TaxAccount`: `OmnistateException` (the sign-in refused, a step it does not know),
+`UnavailableException` (impots.gouv.fr did not answer, a page unreadable, the session over),
+`NotSupportedException` (another company selected, no tax account). `France`: none but `NotSupportedException` (a profile it does not support) and `InvalidArgumentException`
 (an option of the wrong type, `vat_due_day` outside 15-24, `approval_months` outside 1-12): it asks
 no service, so it is never unavailable.
 

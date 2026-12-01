@@ -46,6 +46,14 @@ and its first-year 1447-C, the CVAE, the property tax, the declaration of occupa
 of the accounts and their filing, the DSN. France's bank holidays are computed here too
 (`Holidays`, with Alsace-Moselle's two days as an option).
 
+## Checking what was filed (impots.gouv.fr)
+
+`TaxAccount` (an `Omnistate\Registry\FilingStatusInterface`) reads the company's online tax account
+while a person signs in: `challenge()` gives the image to copy, `signIn()` sends what they typed
+(once, to impots.gouv.fr alone; nothing kept), `filings()` the obligations shown filed or paid, under
+the same codes and periods as `France`'s. Read only; a captcha on every sign-in, so never unattended.
+[docs/index.md](docs/index.md#the-tax-account-impotsgouvfr).
+
 ## Documentation
 
 - [What it answers, its options, every rule and its source](docs/index.md)
