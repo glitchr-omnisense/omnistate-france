@@ -4,7 +4,7 @@ Every version of omnistate/france, newest first ([Keep a Changelog](https://keep
 [Semantic Versioning](https://semver.org/)). A release's notes are its section here: the release
 workflow refuses a tag without one.
 
-## Unreleased
+## [1.1.0] - 2026-12-02
 
 ### Added
 - `TaxAccount`, omnistate's first filing register (`FilingStatusInterface`): what a company filed and
