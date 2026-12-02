@@ -57,7 +57,12 @@ use Omnistate\Registry\ObligationRegistryInterface;
  * - "unfurnished_homes_only" (bool): the company only lets unfurnished homes (an SCI managing a
  *   private estate): outside the CFE and the CVAE, inside the declaration of occupation;
  * - "approval_months" (integer 1 to 12): the months the statutes give the partners to approve the
- *   accounts, where the law sets none (an SCI, a SAS with several partners).
+ *   accounts, where the law sets none (an SCI, a SAS with several partners);
+ * - "capital_income" (bool): the company, at corporate tax, pays dividends or other income from
+ *   movable capital (interest on its partners' current accounts...): the 2561 (IFU) each year;
+ *   false: neither the 2561 nor the 2777;
+ * - "capital_income_month" (integer 1 to 12): the month it pays them each year: the 2777 due the
+ *   month after (without it, no 2777 is returned - its date is the payment's, an event).
  */
 final class France implements ObligationRegistryInterface, DeclaresUsagePolicyInterface
 {
@@ -90,6 +95,8 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
     private const DSN_PAGE = 'https://entreprendre.service-public.gouv.fr/vosdroits/F34059';
     private const OCCUPATION_PAGE = 'https://www.service-public.gouv.fr/particuliers/actualites/A16511';
     private const SCI_ACCOUNTS = 'https://bofip.impots.gouv.fr/bofip/1237-PGP.html';
+    private const BOFIP_FEES = 'https://bofip.impots.gouv.fr/bofip/8661-PGP.html/identifiant=BOI-BIC-DECLA-30-70-20-20250212';
+    private const IFU_NOTICE = 'https://www.impots.gouv.fr/sites/default/files/formulaires/2561/2025/2561_5246.pdf';
 
     /** The language the current call writes its texts in: "en" or "fr" (Texts::LANGUAGES). */
     private string $language = 'en';
@@ -149,6 +156,8 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
             ...$this->property($query),
             ...$this->accounts($query, $years),
             ...$this->payroll($query),
+            ...$this->fees($query, $years),
+            ...$this->capitalIncome($query),
         ];
         $due = array_values(array_filter($all, static fn (Obligation $obligation): bool => $query->covers($obligation->dueOn) && $obligation->dueOn >= $query->createdOn));
         usort($due, static fn (Obligation $a, Obligation $b): int => [$a->dueOn, $a->code, (string) $a->period] <=> [$b->dueOn, $b->code, (string) $b->period]);
@@ -624,6 +633,99 @@ final class France implements ObligationRegistryInterface, DeclaresUsagePolicyIn
                 self::DSN_PAGE, true, null, null,
                 null === $headcount ? $this->t('dsn.condition') : null,
                 $this->t('dsn.note'),
+            );
+        }
+
+        return $obligations;
+    }
+
+    /**
+     * The DAS2: the fees, commissions, brokerage and other remunerations
+     * paid in a calendar year, above 2,400 € a beneficiary (CGI, art. 240;
+     * BOI-BIC-DECLA-30-70-20 § 140), filed with the return of the results:
+     * the second working day after 1 May of the next year, or, for a company
+     * at corporate tax whose financial year is not the calendar one, within
+     * three months of the closing of the year closed in the next year (§ 400).
+     *
+     * @param list<array{int, \DateTimeImmutable, \DateTimeImmutable}> $years
+     *
+     * @return list<Obligation>
+     */
+    private function fees(ObligationQuery $query, array $years): array
+    {
+        $obligations = [];
+        $calendarYear = TaxRegime::INCOME_TAX === $this->taxRegime($query) || '12-31' === $query->closing;
+        for ($year = max((int) $query->createdOn->format('Y'), (int) $query->from()->format('Y') - 2); $year <= (int) $query->to()->format('Y'); ++$year) {
+            if ($calendarYear) {
+                [$due, , $confirmed] = $this->annualReturn($year + 1, TaxRegime::INCOME_TAX === $this->taxRegime($query) ? '2072' : '2065');
+            } else {
+                $closed = array_values(array_filter($years, static fn (array $financialYear): bool => (int) $financialYear[2]->format('Y') === $year + 1 && '12-31' !== $financialYear[2]->format('m-d')));
+                if ([] === $closed) {
+                    continue; // No financial year closes in the next year on the closing day (a long first one): not verified.
+                }
+                [$due, , $confirmed] = $this->closingReturn($closed[0][2], 'das2');
+            }
+            $obligations[] = $this->make(
+                'fr.das2', $this->t('das2.title', $year), $this->t('office.tiers'), $due,
+                $this->t('das2.basis'), Period::year($year), ObligationKind::DECLARATION,
+                self::BOFIP_FEES, $confirmed, null, 'DAS2-T-SD',
+                $this->t('das2.condition'),
+                $this->t('das2.note'),
+            );
+        }
+
+        return $obligations;
+    }
+
+    /**
+     * A company at corporate tax paying dividends or interest: the 2777 (the
+     * prélèvement and the withholding taxes on what it paid, by the 15th of
+     * the next month) and the 2561 (IFU, the year's income from movable
+     * capital by beneficiary, before 16 February of the next year).
+     *
+     * @return list<Obligation>
+     */
+    private function capitalIncome(ObligationQuery $query): array
+    {
+        $month = $query->integer('capital_income_month');
+        if (null !== $month && ($month < 1 || $month > 12)) {
+            throw new \InvalidArgumentException('The option "capital_income_month" is from 1 to 12.');
+        }
+        $pays = $query->flag('capital_income');
+        if (TaxRegime::CORPORATE_TAX !== $this->taxRegime($query) || false === $pays) {
+            return []; // An SCI at income tax distributes no income from movable capital: its partners are taxed on its results.
+        }
+        $obligations = [];
+        $created = (int) $query->createdOn->format('Y');
+        for ($year = max($created + 1, (int) $query->from()->format('Y')); $year <= (int) $query->to()->format('Y'); ++$year) {
+            $published = Calendar::IFU[$year] ?? null;
+            $rule = self::date($year, 2, 15);
+            $due = null === $published ? Holidays::nextWorkingDay($rule) : self::parse($published);
+            $obligations[] = $this->make(
+                'fr.2561', $this->t('2561.title', $year - 1), $this->t('office.tiers'), $due,
+                $this->t('2561.basis'), Period::year($year - 1), ObligationKind::DECLARATION,
+                self::IFU_NOTICE, null !== $published || $due->format('Y-m-d') === $rule->format('Y-m-d'), null, '2561',
+                null === $pays && null === $month ? $this->t('2561.condition', $year - 1) : null,
+                $this->t('2561.note'),
+            );
+        }
+        if (null === $month) {
+            return $obligations;
+        }
+        for ($year = (int) $query->from()->format('Y') - 1; $year <= (int) $query->to()->format('Y'); ++$year) {
+            $paid = self::date($year, $month, 1);
+            $end = $paid->modify('last day of this month');
+            if ($end < $query->createdOn) {
+                continue;
+            }
+            $next = $paid->modify('+1 month');
+            $start = $paid < $query->createdOn ? $query->createdOn : $paid;
+            $dueOn = Holidays::nextWorkingDay(self::date((int) $next->format('Y'), (int) $next->format('n'), 15));
+            $obligations[] = $this->make(
+                'fr.2777', $this->t('2777.title', Texts::month($paid, $this->language)), $this->t('office.sie'), $dueOn,
+                $this->t('2777.basis'), Period::between($start, $end), ObligationKind::DECLARATION,
+                Calendar::url((int) $dueOn->format('Y'), (int) $dueOn->format('n')), true, null, '2777-SD',
+                note: $this->t('2777.note'),
             );
         }
 

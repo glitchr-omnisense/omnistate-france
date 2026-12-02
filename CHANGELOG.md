@@ -4,6 +4,25 @@ Every version of omnistate/france, newest first ([Keep a Changelog](https://keep
 [Semantic Versioning](https://semver.org/)). A release's notes are its section here: the release
 workflow refuses a tag without one.
 
+## [Unreleased]
+
+### Added
+- `fr.das2`: the DAS2 (fees, commissions, brokerage and other remunerations paid in a calendar year,
+  CGI, art. 240), for every profile, conditional (only above 2,400 € paid to one beneficiary): with
+  the return of the results - the second working day after 1 May of the next year, or within three
+  months of the closing of the year closed in the next year for a company at corporate tax whose
+  year is not the calendar one (BOI-BIC-DECLA-30-70-20 § 400).
+- `fr.2561`: the IFU, for a company at corporate tax, before 16 February of the year after the
+  income paid (CGI, ann. III, art. 49 D; 16 February 2026 as the DGFiP admitted), conditional unless
+  the new option `capital_income` says it pays dividends or interest; `false` leaves out the 2561
+  and the 2777.
+- `fr.2777`: the prélèvement and withholding taxes on dividends and interest paid, the 15th of the
+  month after the payment (CGI, art. 1671 C, 1678 quater), returned once a year for the month the new
+  option `capital_income_month` (1-12) gives - an event the profile does not tell otherwise.
+- `Calendar::IFU` (internal): the 2561's published days.
+- The existing answers now hold the DAS2 (every profile) and the 2561 (corporate tax): an
+  application listing them sees one conditional obligation more a year, two at corporate tax.
+
 ## [1.1.0] - 2026-12-02
 
 ### Added

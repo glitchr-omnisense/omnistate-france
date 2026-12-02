@@ -105,6 +105,18 @@ final class Calendar
         2027 => '2027-10-15',
     ];
 
+    /**
+     * The 2561 (IFU), by the year it is filed in: "avant le 16 février" (CGI,
+     * ann. III, art. 49 D), the 15th; the day the DGFiP admitted when the 15th
+     * is not a working day - its notice for the income of 2025 ("par mesure de
+     * tolérance administrative ... au plus tard le lundi 16 février 2026").
+     *
+     * @var array<int, string>
+     */
+    public const IFU = [
+        2026 => '2026-02-16',
+    ];
+
     /** The calendar's page for that month. */
     public static function url(int $year, int $month): string
     {

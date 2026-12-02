@@ -20,6 +20,7 @@ final class PropertyCompanyTest extends ObligationsTestCase
         self::assertSame([
             'fr.2072' => ['2026-05-05'],
             'fr.accounts.approval' => ['2026-06-30'],
+            'fr.das2' => ['2026-05-05'],
             'fr.occupation' => ['2026-06-30'],
             'fr.property-tax' => ['2026-10-15'],
         ], self::dates($obligations), 'letting unfurnished homes is outside the CFE: no CFE, no 1447-C, no CVAE');
@@ -47,6 +48,7 @@ final class PropertyCompanyTest extends ObligationsTestCase
         self::assertSame([
             'fr.2072' => ['2027-05-04'],
             'fr.accounts.approval' => ['2027-06-30'],
+            'fr.das2' => ['2027-05-04'],
             'fr.occupation' => ['2027-06-30'],
             'fr.property-tax' => ['2027-10-15'],
         ], self::dates($obligations));
@@ -79,6 +81,7 @@ final class PropertyCompanyTest extends ObligationsTestCase
         self::assertSame([
             'fr.2072' => ['2027-05-04'],
             'fr.accounts.approval' => ['2027-06-30'],
+            'fr.das2' => ['2027-05-04'],
             'fr.occupation' => ['2027-06-30'],
             'fr.property-tax' => ['2027-10-15'],
         ], self::dates(self::ask('6540', '2026-03-12', 2027, property: true, options: self::HOMES)));

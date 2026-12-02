@@ -25,11 +25,13 @@ final class TradingCompanyTest extends ObligationsTestCase
 
         self::assertSame([
             'fr.2065' => ['2026-05-05'],
+            'fr.2561' => ['2026-02-16'],
             'fr.accounts.approval' => ['2026-06-30'],
             'fr.accounts.filing' => ['2026-07-30'],
             'fr.cfe' => ['2026-12-15'],
             'fr.cfe.instalment' => ['2026-06-15'],
             'fr.cvae.1330' => ['2026-05-05'],
+            'fr.das2' => ['2026-05-05'],
             'fr.is.balance' => ['2026-05-15'],
             'fr.is.instalment.1' => ['2026-03-16'],
             'fr.is.instalment.2' => ['2026-06-15'],
@@ -63,10 +65,12 @@ final class TradingCompanyTest extends ObligationsTestCase
 
         self::assertSame([
             'fr.2065' => ['2027-05-04'],
+            'fr.2561' => ['2027-02-15'],
             'fr.accounts.approval' => ['2027-06-30'],
             'fr.accounts.filing' => ['2027-07-30'],
             'fr.cfe' => ['2027-12-15'],
             'fr.cvae.1330' => ['2027-05-04'],
+            'fr.das2' => ['2027-05-04'],
             'fr.is.balance' => ['2027-05-18'],
             'fr.is.instalment.1' => ['2027-03-15'],
             'fr.is.instalment.2' => ['2027-06-15'],

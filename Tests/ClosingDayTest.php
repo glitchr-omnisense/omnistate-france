@@ -45,9 +45,11 @@ final class ClosingDayTest extends ObligationsTestCase
     {
         self::assertSame([
             '2026-11-30 fr.2065 2025-09-01/2026-08-31 online 2026-12-15',
+            '2026-11-30 fr.das2 2025',
             '2026-12-15 fr.cfe 2026',
             '2026-12-15 fr.is.balance 2025-09-01/2026-08-31',
             '2026-12-15 fr.is.instalment.1 2026-09-01/2027-08-31',
+            '2027-02-15 fr.2561 2026',
             '2027-02-28 fr.accounts.approval 2025-09-01/2026-08-31',
             '2027-03-15 fr.is.instalment.2 2026-09-01/2027-08-31',
             '2027-03-28 fr.accounts.filing 2025-09-01/2026-08-31 online 2027-04-28',
@@ -59,6 +61,7 @@ final class ClosingDayTest extends ObligationsTestCase
             '2027-09-15 fr.cvae.instalment.2 2027',
             '2027-09-15 fr.is.instalment.4 2026-09-01/2027-08-31',
             '2027-11-30 fr.2065 2026-09-01/2027-08-31 online 2027-12-15',
+            '2027-11-30 fr.das2 2026',
         ], self::lines(self::sarl('08-31')));
         $first = self::one(self::sarl('08-31'), 'fr.2065', '2026-11-30');
         self::assertTrue($first->confirmed, 'the calendar of November 2026: "exercice clos le 31 août 2026"');

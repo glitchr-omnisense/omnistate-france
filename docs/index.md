@@ -65,6 +65,8 @@ returned with a `condition` saying so; given, the obligation is returned without
 | `headcount` | integer | employees: the DSN on the 5th from 50, the 15th below |
 | `unfurnished_homes_only` | bool | it only lets unfurnished homes (an SCI managing a private estate): outside the CFE and the CVAE (CGI, art. 1447, I) |
 | `approval_months` | integer 1-12 | the months its statutes give to approve the accounts, where the law sets none (an SCI, a SAS with several partners); without it, six, with a `condition` |
+| `capital_income` | bool | at corporate tax, it pays dividends or other income from movable capital (interest on its partners' current accounts...): the 2561 without its `condition`; `false`: neither the 2561 nor the 2777 |
+| `capital_income_month` | integer 1-12 | the month it pays them each year: the 2777 due the 15th of the next month; without it, no 2777 is returned (its date is the payment's, an event the profile does not give) |
 
 ## The rules
 
@@ -193,6 +195,23 @@ Months are added on the same day or the month's last when it has fewer: 30 June 
 |---|---|---|---|
 | `fr.dsn` | the 15th of the next month (the 5th from 50 employees), moved to the next working day | Code de la sécurité sociale, L133-5-3, R133-14 | entreprendre.service-public.fr F34059 (4 May 2026); calendar (every month) |
 
+### Fees paid, income from movable capital
+
+Checked on 2026-12-02.
+
+| Code | Who | Due | Basis | Source |
+|---|---|---|---|---|
+| `fr.das2` (DAS2-T-SD) | every profile, for the fees, commissions, brokerage, rebates, attendance fees, copyright... paid in a calendar year; only the beneficiaries paid more than 2,400 € in it: always a `condition` | in January in principle, at the latest with the return of the results (§ 400): the second working day after 1 May of the next year (the 2065's or the 2072's day, confirmed as theirs); a company at corporate tax whose financial year is not the calendar year: within three months of the closing of the year closed in the next year (the published 2065 day, else the rule) - a 31 August closing: the fees of 2025 by 30 November 2026; no extension online | CGI, art. 240, 241; art. 89 A (filed by computer) | BOI-BIC-DECLA-30-70-20 § 140 (2,400 € from the payments of 2024), § 360-365 (DSN, EDI, online form up to 50 beneficiaries), § 400; the DAS2-T-SD 2025 form; entreprendre.service-public.fr F31431 |
+| `fr.2777` (2777-SD) | a company at corporate tax paying dividends or interest: the prélèvement (individuals resident for tax in France), the withholding taxes (beneficiaries abroad) and the social levies withheld; only with `capital_income_month` | the 15th of the month after the payment, moved to the next working day (as the calendar does: 17 February, 17 March, 16 June and 18 August 2025, 16 February 2026, 18 May 2027...); filed and paid online | CGI, art. 117 quater, 125 A; 1671 C and 1678 quater ("dans les quinze premiers jours du mois qui suit celui du paiement des revenus") | the 2777-SD form (01-2026); calendar (every month 2025-2027) |
+| `fr.2561` (IFU) | a company at corporate tax that paid income from movable capital in the previous calendar year (the paying institution: itself when it pays its partners, else the keeper of their securities account); a `condition` unless `capital_income` or `capital_income_month` is given | "avant le 16 février" of the next year: the 15th; 16 February 2026 (a Sunday: the DGFiP's tolerance, `Calendar::IFU`); another 15th that is not a working day is moved to the next one, unconfirmed; online only (TD-RCM or online form) | CGI, art. 242 ter; ann. III, art. 49 D | the 2561 notice for the income of 2025 (2561-NOT); the 2561 form 2026 |
+
+The register has no notion of an event: the 2777 is due after each month in which dividends or
+interest were paid, which no profile tells. Returning a conditional 2777 every month would add
+twelve reminders a year to every company, most never due; so it is returned only for the month the
+profile gives (`capital_income_month`), once a year, and a payment in another month is the 15th of
+the month after it (its note says so). An SCI at income tax distributes no income from movable
+capital (its partners are taxed on its results): neither return.
+
 ## The tax account (impots.gouv.fr)
 
 `Omnistate\France\TaxAccount` implements omnistate's `FilingStatusInterface`: it reads, in the
@@ -242,11 +261,20 @@ Not returned - not verified, or due on an event rather than a date:
 - The VAT day of a given company (art. 39 of annex IV allots it by legal form, name and place):
   not computed; `vat_due_day`, or the 15th unconfirmed.
 - The taxe sur les salaires, the taxe d'apprentissage and other payroll taxes paid through the
-  DSN, the 2561 (IFU) and 2777 (dividends), the TVS, the CRL (an SCI with a partner at corporate
+  DSN, the TVS, the CRL (an SCI with a partner at corporate
   tax), the e-invoicing and e-reporting calendar: not in the two profiles, not verified here.
 - CVAE instalments' and CFE's amounts, the CFE minimum's exemption under 5,000 € of turnover
   (mentioned in the CFE's note, not applied).
 - Alsace-Moselle's holidays applied to the national deadlines: the DGFiP does not apply them.
+- The DAS2 of a company at corporate tax with no financial year closing in the year after the
+  payments (a long first year): not returned, its day not stated. Its DSN route (fees declared in
+  the DSN until April's) is in its note, not returned. A cession or a cessation (60 days, CGI,
+  art. 89): an event.
+- The 2777's rates (the prélèvement, the social levies) and the October instalment on the social
+  levies (paying agents of savings plans): not kept; a 2777 for a month other than
+  `capital_income_month`: an event.
+- The 2561's day for a year whose 15 February is not a working day, but 2026: moved to the next
+  working day, unconfirmed (the DGFiP publishes its tolerance in each year's notice).
 
 ## Errors
 

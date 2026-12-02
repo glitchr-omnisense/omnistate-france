@@ -26,7 +26,7 @@ final class LocaleTest extends ObligationsTestCase
         $sci = new ObligationQuery(new LegalForm('6540'), new \DateTimeImmutable('2026-03-12'), $within, ownsProperty: true, locale: $locale);
         $simplified = new ObligationQuery(new LegalForm('5499'), new \DateTimeImmutable('2019-04-01'), $within, vatRegime: VatRegime::SIMPLIFIED, hasEmployees: true, ownsProperty: true, locale: $locale);
         $sas = new ObligationQuery(new LegalForm('5710'), new \DateTimeImmutable('2026-03-02'), $within, taxRegime: TaxRegime::CORPORATE_TAX, vatRegime: VatRegime::NORMAL_MONTHLY, locale: $locale);
-        $big = new ObligationQuery(new LegalForm('5720'), new \DateTimeImmutable('2019-04-01'), $within, vatRegime: VatRegime::NORMAL_QUARTERLY, locale: $locale);
+        $big = new ObligationQuery(new LegalForm('5720'), new \DateTimeImmutable('2019-04-01'), $within, vatRegime: VatRegime::NORMAL_QUARTERLY, options: ['capital_income_month' => 6], locale: $locale);
 
         return [...$france->obligations($sci), ...$france->obligations($simplified), ...$france->obligations($sas), ...$france->obligations($big)];
     }
@@ -58,8 +58,8 @@ final class LocaleTest extends ObligationsTestCase
             }
         }
         self::assertSame([
-            'fr.2065', 'fr.2072', 'fr.accounts.approval', 'fr.accounts.filing', 'fr.cfe', 'fr.cfe.1447-c', 'fr.cfe.instalment', 'fr.cvae.1330', 'fr.cvae.balance', 'fr.cvae.instalment',
-            'fr.dsn', 'fr.is.balance', 'fr.is.instalment', 'fr.occupation', 'fr.property-tax', 'fr.vat.ca12', 'fr.vat.ca12.instalment', 'fr.vat.ca3.monthly', 'fr.vat.ca3.quarterly',
+            'fr.2065', 'fr.2072', 'fr.2561', 'fr.2777', 'fr.accounts.approval', 'fr.accounts.filing', 'fr.cfe', 'fr.cfe.1447-c', 'fr.cfe.instalment', 'fr.cvae.1330', 'fr.cvae.balance', 'fr.cvae.instalment',
+            'fr.das2', 'fr.dsn', 'fr.is.balance', 'fr.is.instalment', 'fr.occupation', 'fr.property-tax', 'fr.vat.ca12', 'fr.vat.ca12.instalment', 'fr.vat.ca3.monthly', 'fr.vat.ca3.quarterly',
         ], array_keys(self::sorted(array_fill_keys(array_map(static fn (string $code): string => (string) preg_replace('/^(.+\.instalment)\.\d+$/', '$1', $code), array_keys($codes)), true))), 'every code it writes was compared');
     }
 

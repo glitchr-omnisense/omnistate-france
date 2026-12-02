@@ -28,6 +28,7 @@ final class Texts
         'office.sie' => ['en' => 'Service des impôts des entreprises (DGFiP)', 'fr' => 'Service des impôts des entreprises (SIE)'],
         'office.sie.local' => ['en' => 'Service des impôts des entreprises (DGFiP), for the local authorities', 'fr' => 'Service des impôts des entreprises (SIE), pour le compte des collectivités locales'],
         'office.greffe' => ['en' => 'Greffe du tribunal de commerce (through the guichet unique)', 'fr' => 'Greffe du tribunal de commerce (par le guichet unique)'],
+        'office.tiers' => ['en' => 'DGFiP (the Tiers déclarants service of the professional account)', 'fr' => 'DGFiP (service « Tiers déclarants » de l\'espace professionnel)'],
         'office.urssaf' => ['en' => 'Urssaf and the social bodies (net-entreprises.fr)', 'fr' => 'Urssaf et organismes de protection sociale (net-entreprises.fr)'],
         'office.partners' => ['en' => 'The partners (ordinary general meeting)', 'fr' => 'Les associés (assemblée générale ordinaire)'],
         'office.sole' => ['en' => 'The sole partner', 'fr' => 'L\'associé unique'],
@@ -266,6 +267,52 @@ final class Texts
         'dsn.note' => [
             'en' => 'Moved to the next working day when the day is not one.',
             'fr' => 'Reportée au jour ouvrable suivant lorsque la date tombe un jour non ouvrable.',
+        ],
+
+        // Fees paid, income from movable capital.
+        'das2.title' => [
+            'en' => 'Return of the fees, commissions, brokerage and other remunerations paid in %d (DAS2)',
+            'fr' => 'Déclaration des honoraires, vacations, commissions, courtages, ristournes et autres rémunérations versés en %d (DAS2)',
+        ],
+        'das2.basis' => [
+            'en' => 'CGI, art. 240 and 241; filed by computer (CGI, art. 89 A)',
+            'fr' => 'CGI, art. 240 et 241 ; dépôt par procédé informatique (CGI, art. 89 A)',
+        ],
+        'das2.condition' => [
+            'en' => 'Due only if the company paid one beneficiary more than 2,400 € in the year (fees, commissions, brokerage, rebates, attendance fees, copyright...): only those beneficiaries are declared.',
+            'fr' => 'Due seulement si l\'entreprise a versé à un même bénéficiaire plus de 2 400 € dans l\'année (honoraires, vacations, commissions, courtages, ristournes, jetons de présence, droits d\'auteur...) : seuls ces bénéficiaires sont déclarés.',
+        ],
+        'das2.note' => [
+            'en' => 'In January in principle; at the latest with the return of the results: the second working day after 1 May of the next year, or, for a company at corporate tax whose financial year is not the calendar year, within three months of the closing of the year closed in the next year (BOI-BIC-DECLA-30-70-20 § 400). No extension for online filers is stated. Online (Tiers déclarants: online form up to 50 beneficiaries, EDI beyond), or through the DSN until April\'s.',
+            'fr' => 'En principe en janvier ; au plus tard avec la déclaration de résultats : le 2e jour ouvré suivant le 1er mai de l\'année suivante ou, pour une société à l\'IS dont l\'exercice ne coïncide pas avec l\'année civile, dans les trois mois de la clôture de l\'exercice clos l\'année suivante (BOI-BIC-DECLA-30-70-20 § 400). Aucun délai supplémentaire n\'est prévu pour les téléprocédures. En ligne (service « Tiers déclarants » : formulaire en ligne jusqu\'à 50 bénéficiaires, EDI au-delà), ou par la DSN, au plus tard celle d\'avril.',
+        ],
+        '2777.title' => [
+            'en' => 'Prélèvement and withholding taxes on the income from movable capital paid in %s (2777)',
+            'fr' => 'Prélèvements et retenues à la source sur les revenus de capitaux mobiliers payés en %s (déclaration n° 2777)',
+        ],
+        '2777.basis' => [
+            'en' => 'CGI, art. 117 quater and 125 A; paid within the first fifteen days of the month after the payment of the income (CGI, art. 1671 C and 1678 quater); {shift}',
+            'fr' => 'CGI, art. 117 quater et 125 A ; versement dans les quinze premiers jours du mois qui suit celui du paiement des revenus (CGI, art. 1671 C et 1678 quater) ; {shift}',
+        ],
+        '2777.note' => [
+            'en' => 'Filed and paid online by the 15th of the month after the one the dividends or interest were paid in, with the social levies withheld; none for a month without such a payment. The prélèvement concerns individuals resident for tax in France (unless exempted at their request), the withholding taxes beneficiaries abroad. Another month of payment: the 15th of the month after it.',
+            'fr' => 'Télédéclaration et télépaiement au plus tard le 15 du mois qui suit celui du paiement des dividendes ou intérêts, avec les prélèvements sociaux retenus ; aucune déclaration pour un mois sans paiement. Le prélèvement concerne les personnes physiques fiscalement domiciliées en France (sauf dispense à leur demande), les retenues à la source les bénéficiaires non résidents. Autre mois de paiement : le 15 du mois suivant.',
+        ],
+        '2561.title' => [
+            'en' => 'Annual return of the income from movable capital paid in %d (IFU, 2561)',
+            'fr' => 'Déclaration récapitulative des revenus de capitaux mobiliers de %d (imprimé fiscal unique - IFU n° 2561)',
+        ],
+        '2561.basis' => [
+            'en' => 'CGI, art. 242 ter; CGI, ann. III, art. 49 D (before 16 February)',
+            'fr' => 'CGI, art. 242 ter ; CGI, ann. III, art. 49 D (avant le 16 février)',
+        ],
+        '2561.condition' => [
+            'en' => 'Due only if the company paid dividends or other income from movable capital (interest on its partners\' current accounts...) during %d.',
+            'fr' => 'Due seulement si la société a versé des dividendes ou d\'autres revenus de capitaux mobiliers (intérêts de comptes courants d\'associés...) en %d.',
+        ],
+        '2561.note' => [
+            'en' => 'By 15 February of the next year, online only (Tiers déclarants: TD-RCM file or online form; the paper sheets are not accepted); 16 February in 2026, the DGFiP\'s tolerance for a Sunday - another year whose 15th is not a working day is moved to the next one here, unconfirmed. Filed by the paying institution: the company that pays its partners itself, or the keeper of their securities accounts. Each beneficiary receives a copy for their own return.',
+            'fr' => 'Au plus tard le 15 février de l\'année suivante, par procédé informatique uniquement (service « Tiers déclarants » : TD-RCM ou formulaire en ligne ; les feuillets papier ne sont pas acceptés) ; le 16 février en 2026, tolérance de la DGFiP pour un dimanche - une autre année où le 15 n\'est pas un jour ouvré, reporté ici au jour ouvré suivant, non confirmé. Déposée par l\'établissement payeur : la société qui paie elle-même ses associés, ou le teneur de leur compte-titres. Chaque bénéficiaire en reçoit un exemplaire pour sa propre déclaration.',
         ],
     ];
 
