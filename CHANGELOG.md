@@ -4,7 +4,7 @@ Every version of omnistate/france, newest first ([Keep a Changelog](https://keep
 [Semantic Versioning](https://semver.org/)). A release's notes are its section here: the release
 workflow refuses a tag without one.
 
-## [Unreleased]
+## [1.2.0] - 2026-12-03
 
 ### Added
 - `fr.das2`: the DAS2 (fees, commissions, brokerage and other remunerations paid in a calendar year,
